@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestoreJobView — Master Textile Restoration</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy-900: #0a1f3d; --navy-800: #0f2a52; --navy-700: #143666; --navy-600: #1e4a85; --navy-500: #2d6cb3;
+  --navy-100: #e6eef9; --navy-50: #f3f7fc;
+  --gold: #c89b3c; --gold-light: #f5e9c8;
+  --slate-900: #0f172a; --slate-700: #334155; --slate-500: #64748b; --slate-400: #94a3b8;
+  --slate-300: #cbd5e1; --slate-200: #e2e8f0; --slate-100: #f1f5f9; --slate-50: #f8fafc;
+  --green-600: #059669; --green-700: #047857; --green-100: #d1fae5;
+  --amber-600: #d97706; --amber-100: #fef3c7;
+  --red-600: #dc2626; --red-100: #fee2e2; --red-50: #fef2f2;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--slate-50); color: var(--slate-900); line-height: 1.5; font-size: 14px; }
+
+.brand-bar { background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%); color: white; padding: 16px 24px; border-bottom: 3px solid var(--gold); box-shadow: 0 2px 8px rgba(10,31,61,0.15); }
+.brand-bar-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand-left { display: flex; align-items: center; gap: 14px; }
+.logo-placeholder { width: 52px; height: 52px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+.logo-placeholder svg { width: 100%; height: 100%; }
+.brand-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+.brand-text p { font-size: 12px; color: var(--navy-100); margin-top: 2px; }
+.brand-text .division { color: var(--gold); font-weight: 500; }
+.brand-nav { display: flex; gap: 4px; }
+.brand-nav button { background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.15); padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.brand-nav button:hover { background: rgba(255,255,255,0.16); }
+.brand-nav button.active { background: var(--gold); color: var(--navy-900); border-color: var(--gold); font-weight: 600; }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+@media (min-width: 768px) { .container { padding: 24px; } }
+
+.subheader { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+@media (min-width: 768px) { .subheader { flex-direction: row; align-items: center; justify-content: space-between; } }
+.subheader-title h2 { font-size: 22px; font-weight: 700; }
+.subheader-title p { font-size: 13px; color: var(--slate-500); margin-top: 2px; }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; font-family: inherit; }
+.btn-primary { background: var(--navy-700); color: white; border-color: var(--navy-700); }
+.btn-primary:hover { background: var(--navy-800); }
+.btn-secondary { background: white; border-color: var(--slate-300); color: var(--slate-700); }
+.btn-secondary:hover { background: var(--slate-50); }
+.btn-danger { background: var(--red-600); color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-gold { background: var(--gold); color: var(--navy-900); border-color: var(--gold); font-weight: 600; }
+.btn-gold:hover { background: #b3892f; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { padding: 6px; background: transparent; color: var(--slate-400); border-color: transparent; }
+.btn-icon:hover { color: var(--red-600); background: var(--red-100); }
+
+/* Financial banner */
+.fin-banner { background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%); color: white; border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; box-shadow: 0 4px 16px rgba(10,31,61,0.15); position: relative; overflow: hidden; }
+@media (min-width: 768px) { .fin-banner { grid-template-columns: repeat(4, 1fr); } }
+.fin-banner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); }
+.fin-cell { position: relative; }
+.fin-cell:not(:last-child)::after { content: ''; position: absolute; right: -8px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.1); }
+@media (max-width: 767px) { .fin-cell:not(:last-child)::after { display: none; } }
+.fin-label { font-size: 10px; font-weight: 600; color: var(--navy-100); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; opacity: 0.85; }
+.fin-value { font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fin-value .currency { color: var(--gold); font-size: 16px; margin-right: 2px; }
+.fin-sub { font-size: 11px; color: var(--navy-100); margin-top: 4px; opacity: 0.75; }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+@media (min-width: 768px) { .stats { grid-template-columns: repeat(5, 1fr); } }
+.stat-card { background: white; border: 1px solid var(--slate-200); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stat-card.total::before { background: var(--navy-700); }
+.stat-card.active::before { background: var(--amber-600); }
+.stat-card.quote::before { background: var(--navy-500); }
+.stat-card.complete::before { background: var(--green-600); }
+.stat-card.sla::before { background: var(--red-600); }
+.stat-icon { position: absolute; top: 12px; right: 12px; opacity: 0.12; }
+.stat-icon svg { width: 36px; height: 36px; }
+.stat-label { font-size: 11px; font-weight: 600; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-value { font-size: 28px; font-weight: 700; margin-top: 4px; line-height: 1; }
+.stat-value.amber { color: var(--amber-600); } .stat-value.navy { color: var(--navy-700); }
+.stat-value.green { color: var(--green-600); } .stat-value.red { color: var(--red-600); }
+
+.filters { background: white; border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 768px) { .filters { flex-direction: row; flex-wrap: wrap; } }
+.search-wrap { position: relative; flex: 1; min-width: 220px; }
+.search-wrap input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--slate-300); border-radius: 8px; font-size: 13px; }
+.search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--slate-400); }
+select, input[type="text"], input[type="date"], input[type="number"], input[type="email"], input[type="tel"], textarea { padding: 9px 12px; border: 1px solid var(--slate-300); border-radius: 8px; font-size: 13px; background: white; font-family: inherit; }
+select:focus, input:focus, textarea:focus { border-color: var(--navy-500); outline: 2px solid var(--navy-100); outline-offset: 0; }
+
+.sync-info { font-size: 12px; margin-bottom: 16px; padding: 10px 14px; background: var(--gold-light); border: 1px solid var(--gold); border-radius: 8px; color: #6b4d12; display: flex; align-items: center; gap: 8px; }
+.sync-info strong { color: #4a3508; }
+.sync-info svg { flex-shrink: 0; color: var(--gold); }
+
+.jobs-table-wrap { background: white; border: 1px solid var(--slate-200); border-radius: 10px; overflow-x: auto; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(10,31,61,0.06); }
+.jobs-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1100px; }
+.jobs-table thead { background: var(--navy-900); }
+.jobs-table th { text-align: left; padding: 12px 14px; font-size: 11px; font-weight: 600; color: white; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+.jobs-table th.right { text-align: right; }
+.jobs-table tbody tr { border-bottom: 1px solid var(--slate-100); cursor: pointer; }
+.jobs-table tbody tr:hover { background: var(--navy-50); }
+.jobs-table tbody tr.sla-breach { background: var(--red-50); }
+.jobs-table tbody tr.sla-breach:hover { background: #fee9e9; }
+.jobs-table td { padding: 14px; vertical-align: middle; }
+.jobs-table td.right { text-align: right; }
+.jobs-table .job-ref-cell { font-family: ui-monospace, monospace; font-weight: 600; color: var(--navy-800); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.jobs-table .nickname-cell { font-weight: 500; }
+.jobs-table .customer-cell { color: var(--slate-700); white-space: nowrap; font-weight: 500; }
+.jobs-table .insured-cell { color: var(--slate-500); font-size: 12px; }
+.jobs-table .value-cell { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--navy-800); white-space: nowrap; }
+.jobs-table .progress-cell { min-width: 140px; }
+.jobs-table .progress-cell-inner { display: flex; align-items: center; gap: 8px; }
+.jobs-table .progress-cell .progress-bar { flex: 1; }
+.jobs-table .actions-cell { white-space: nowrap; text-align: right; }
+.sla-flag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; color: var(--red-600); background: var(--red-100); padding: 2px 6px; border-radius: 4px; border: 1px solid #fca5a5; }
+.tfoot-row { background: var(--navy-50); font-weight: 700; }
+.tfoot-row td { padding: 12px 14px; border-top: 2px solid #cdd9e8; color: var(--navy-900); font-size: 13px; }
+
+.status-tag { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+.status-logged { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+.status-quoting { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+.status-sorting { background: #fce7f3; color: #9f1239; border-color: #f9a8d4; }
+.status-quote_sent { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.status-production { background: #fed7aa; color: #9a3412; border-color: #fdba74; }
+.status-dispatch { background: #cffafe; color: #155e75; border-color: #67e8f9; }
+.status-complete { background: var(--green-600); color: white; border-color: var(--green-700); }
+.status-quote_declined { background: var(--red-100); color: #991b1b; border-color: #fca5a5; }
+
+.progress-bar { height: 8px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; transition: width 0.3s; border-radius: 999px; }
+.progress-fill.complete { background: linear-gradient(90deg, #10b981, #059669); }
+.progress-fill.active { background: linear-gradient(90deg, var(--navy-500), var(--navy-700)); }
+.progress-pct { font-size: 11px; font-weight: 600; color: var(--slate-700); min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.empty { background: white; border: 1px solid var(--slate-200); border-radius: 10px; padding: 56px 16px; text-align: center; }
+.empty-icon { width: 48px; height: 48px; margin: 0 auto 12px; color: var(--navy-100); }
+.empty p { color: var(--slate-700); font-weight: 600; font-size: 15px; }
+.empty .sub { font-size: 13px; color: var(--slate-500); margin-top: 6px; font-weight: normal; }
+
+.editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+.back-btn { background: transparent; border: none; color: var(--slate-700); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px; }
+.back-btn:hover { color: var(--navy-800); background: var(--navy-50); }
+.section { background: white; border: 1px solid var(--slate-200); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+.section h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--navy-900); display: flex; align-items: center; gap: 8px; }
+.section h3::before { content: ''; width: 4px; height: 18px; background: var(--gold); border-radius: 2px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.field { display: block; margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; font-weight: 600; color: var(--slate-700); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.field input, .field select, .field textarea { width: 100%; }
+.field-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px) { .field-grid-2 { grid-template-columns: repeat(2, 1fr); } .field-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+textarea { resize: vertical; min-height: 64px; }
+.input-prefix { position: relative; }
+.input-prefix .prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--slate-500); font-weight: 600; pointer-events: none; }
+.input-prefix input { padding-left: 26px; }
+
+.stage-row { border: 1px solid var(--slate-200); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+.stage-row:hover { border-color: var(--navy-500); }
+.stage-row.sla-breach { border-color: var(--red-600); background: var(--red-50); }
+.stage-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: transparent; border: none; cursor: pointer; text-align: left; gap: 12px; }
+.stage-toggle:hover { background: var(--navy-50); }
+.stage-row.sla-breach .stage-toggle:hover { background: #fee9e9; }
+.stage-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.stage-num { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600; color: var(--navy-700); background: var(--navy-100); padding: 3px 7px; border-radius: 4px; flex-shrink: 0; }
+.stage-icon { flex-shrink: 0; }
+.stage-icon.complete { color: var(--green-600); } .stage-icon.in_progress { color: var(--amber-600); }
+.stage-icon.not_started, .stage-icon.na { color: var(--slate-300); }
+.stage-info p:first-child { font-weight: 600; font-size: 13px; }
+.stage-info p:nth-child(2) { font-size: 11px; color: var(--slate-500); margin-top: 1px; }
+.stage-info .timestamps { font-size: 10px; color: var(--slate-400); margin-top: 3px; font-style: italic; }
+.stage-info .sla-warn { font-size: 10px; color: var(--red-600); margin-top: 3px; font-weight: 600; }
+.stage-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.status-pill { font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+.status-not_started { background: var(--slate-100); color: var(--slate-700); border-color: var(--slate-200); }
+.status-in_progress { background: var(--amber-100); color: #92400e; border-color: #fcd34d; }
+.status-complete-stage { background: var(--green-100); color: #065f46; border-color: #6ee7b7; }
+.status-na { background: var(--slate-100); color: var(--slate-400); border-color: var(--slate-200); }
+.chevron { color: var(--slate-400); transition: transform 0.15s; }
+.chevron.open { transform: rotate(90deg); }
+.stage-detail { padding: 14px; background: var(--navy-50); border-top: 1px solid var(--slate-200); display: none; }
+.stage-row.sla-breach .stage-detail { background: #fef5f5; }
+.stage-detail.open { display: block; }
+.status-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.status-btn { padding: 7px 14px; font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid var(--slate-300); background: white; color: var(--slate-700); cursor: pointer; font-family: inherit; }
+.status-btn:hover { border-color: var(--navy-500); }
+.status-btn.active.status-not_started { background: var(--slate-100); border-color: var(--slate-400); }
+.status-btn.active.status-in_progress { background: var(--amber-100); color: #92400e; border-color: #fcd34d; }
+.status-btn.active.status-complete-stage { background: var(--green-100); color: #065f46; border-color: #6ee7b7; }
+.status-btn.active.status-na { background: var(--slate-200); border-color: var(--slate-400); }
+
+.activity-log { max-height: 280px; overflow-y: auto; border: 1px solid var(--slate-200); border-radius: 8px; }
+.activity-log-empty { padding: 20px; text-align: center; color: var(--slate-500); font-size: 13px; }
+.activity-item { padding: 10px 14px; border-bottom: 1px solid var(--slate-100); font-size: 12px; }
+.activity-item:last-child { border-bottom: none; }
+.activity-item .time { color: var(--slate-500); font-size: 11px; }
+.activity-item .desc { margin-top: 2px; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(10,31,61,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; backdrop-filter: blur(2px); }
+.modal { background: white; border-radius: 12px; padding: 24px; max-width: 480px; width: 100%; }
+.modal h3 { font-weight: 700; margin-bottom: 8px; color: var(--navy-900); }
+.modal p { font-size: 13px; color: var(--slate-700); margin-bottom: 18px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+.report-summary { background: var(--navy-50); border: 1px solid var(--navy-100); border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+.report-summary p { font-size: 13px; color: var(--navy-800); margin: 0; }
+.report-summary strong { color: var(--navy-900); }
+.report-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.report-table th { background: var(--navy-100); color: var(--navy-900); text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.report-table th.right { text-align: right; }
+.report-table td { padding: 8px 10px; border-bottom: 1px solid var(--slate-100); }
+.report-table td.right { text-align: right; font-variant-numeric: tabular-nums; }
+.report-table tfoot td { background: var(--navy-50); font-weight: 700; color: var(--navy-900); border-top: 2px solid var(--navy-100); }
+
+.breakdown-card { background: white; border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.breakdown-card h4 { font-size: 13px; font-weight: 700; color: var(--navy-900); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--slate-200); }
+.breakdown-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; font-size: 12px; }
+.breakdown-grid div { color: var(--slate-700); }
+.breakdown-grid div.b { color: var(--navy-900); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; background: white; }
+  .no-print { display: none !important; }
+}
+#print-area { display: none; }
+@media print { #print-area { display: block; } }
+
+.print-sheet { max-width: 800px; margin: 0 auto; font-family: Arial, sans-serif; color: #000; }
+.print-header { border-bottom: 3px solid #0a1f3d; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+.print-header h1 { font-size: 22px; color: #0a1f3d; }
+.print-header p { font-size: 12px; color: #555; }
+.print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; margin-bottom: 20px; font-size: 13px; }
+.print-grid .label { font-weight: 600; color: #555; font-size: 11px; text-transform: uppercase; }
+.print-grid .value { font-size: 14px; }
+.print-section { margin-bottom: 20px; }
+.print-section h2 { font-size: 15px; color: #0a1f3d; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-bottom: 10px; }
+.print-stages { width: 100%; border-collapse: collapse; }
+.print-stages td { padding: 6px 10px; border: 1px solid #ddd; font-size: 12px; }
+.print-stages td.right { text-align: right; }
+.print-checkbox { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #555; vertical-align: middle; margin-right: 6px; }
+.print-footer { margin-top: 30px; font-size: 10px; color: #888; text-align: center; border-top: 1px solid #ddd; padding-top: 10px; }
+
+.hidden { display: none !important; }
+svg.icon { width: 16px; height: 16px; flex-shrink: 0; }
+svg.icon-sm { width: 14px; height: 14px; }
+svg.icon-lg { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+
+<div class="brand-bar no-print">
+  <div class="brand-bar-inner">
+    <div class="brand-left">
+      <div class="logo-placeholder">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" rx="10" fill="#0a1f3d"/>
+          <path d="M20 75 L20 25 L35 25 L50 55 L65 25 L80 25 L80 75 L70 75 L70 42 L55 70 L45 70 L30 42 L30 75 Z" fill="#c89b3c"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Master Textile Restoration</h1>
+        <p>RestoreJobView <span class="division">— Restoration Division Dashboard</span></p>
+      </div>
+    </div>
+    <div class="brand-nav">
+      <button id="nav-dashboard" class="active" onclick="switchView('dashboard')">Dashboard</button>
+      <button id="nav-reports" onclick="switchView('reports')">Reports</button>
+      <button onclick="openSettings()">Settings</button>
+    </div>
+  </div>
+</div>
+
+<div id="dashboard-view" class="container no-print">
+  <div class="subheader">
+    <div class="subheader-title">
+      <h2>Job Dashboard</h2>
+      <p>Live status of all restoration jobs in progress</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="downloadTemplate()">Template</button>
+      <button class="btn btn-secondary" onclick="exportAll()">Backup</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('import-input').click()">Import</button>
+      <input type="file" id="import-input" accept=".csv,.json" class="hidden" onchange="importData(event)">
+      <button class="btn btn-primary" onclick="newJob()">+ New Job</button>
+    </div>
+  </div>
+
+  <div id="fin-banner" class="fin-banner"></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <div class="search-wrap">
+      <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Search by job ref, nickname, insured, claim number..." oninput="render()">
+    </div>
+    <select id="customer-filter" onchange="render()"><option value="all">All customers</option></select>
+    <select id="status-filter" onchange="render()">
+      <option value="active">Active only</option>
+      <option value="all">All jobs</option>
+      <option value="complete">Complete only</option>
+      <option value="sla">SLA breaches only</option>
+    </select>
+  </div>
+
+  <p class="sync-info">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span><strong>Heads up:</strong> Data saves to this browser only. Always click <strong>Backup</strong> before replacing this file.</span>
+  </p>
+
+  <div id="job-list"></div>
+</div>
+
+<div id="reports-view" class="container hidden no-print">
+  <div class="subheader">
+    <div class="subheader-title">
+      <h2>Reports</h2>
+      <p>Filter and export job summaries by customer, date range, status — including financial totals</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Filter Report</h3>
+    <div class="field-grid field-grid-3">
+      <div class="field"><label>Customer</label><select id="r-customer"><option value="all">All customers</option></select></div>
+      <div class="field"><label>Status</label><select id="r-status">
+        <option value="all">All statuses</option>
+        <option value="active">Active only</option>
+        <option value="complete">Complete only</option>
+        <option value="sla">SLA breaches only</option>
+        <option value="quote_pending">Quote pending</option>
+        <option value="quote_declined">Quote declined</option>
+      </select></div>
+      <div class="field"><label>&nbsp;</label><button class="btn btn-primary" style="width: 100%;" onclick="runReport()">Run Report</button></div>
+      <div class="field"><label>Date Logged From</label><input type="date" id="r-from"></div>
+      <div class="field"><label>Date Logged To</label><input type="date" id="r-to"></div>
+      <div class="field"><label>Group By</label><select id="r-groupby">
+        <option value="none">None (flat list)</option>
+        <option value="customer">Customer</option>
+        <option value="status">Current Status</option>
+      </select></div>
+    </div>
+  </div>
+
+  <div id="report-results"></div>
+</div>
+
+<div id="editor-view" class="container hidden no-print">
+  <div class="editor-header">
+    <button class="back-btn" onclick="cancelEdit()">← Back to dashboard</button>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-secondary" onclick="printJobSheet()">Print Sheet</button>
+      <button class="btn btn-secondary" onclick="exportJobReport()">Report</button>
+      <button class="btn btn-primary" onclick="saveJob()">Save Job</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3 id="editor-title">New Job</h3>
+      <span style="font-size: 13px; font-weight: 600; color: var(--navy-700);" id="editor-progress">0% complete</span>
+    </div>
+    <div class="progress-bar" style="margin-bottom: 18px;">
+      <div class="progress-fill active" id="editor-progress-bar" style="width: 0%;"></div>
+    </div>
+
+    <div class="field-grid field-grid-2">
+      <div class="field"><label>Job Reference *</label><input type="text" id="f-jobRef" placeholder="e.g. MDC-1234"></div>
+      <div class="field"><label>Job Nickname</label><input type="text" id="f-nickname" placeholder="e.g. Smith fire claim"></div>
+      <div class="field"><label>Customer</label><select id="f-customer" onchange="toggleCustomerOther()"></select></div>
+      <div class="field hidden" id="f-customer-other-wrap"><label>Customer name</label><input type="text" id="f-customerOther"></div>
+      <div class="field"><label>Insured Name</label><input type="text" id="f-insuredName"></div>
+      <div class="field"><label>Claim Number</label><input type="text" id="f-claimNumber"></div>
+      <div class="field"><label>Date Logged</label><input type="date" id="f-dateLogged"></div>
+      <div class="field"><label>Collection Status</label><select id="f-collectionStatus">
+        <option value="pending">Pending</option><option value="collected">Items collected</option><option value="dropped_off">Dropped off by customer</option>
+      </select></div>
+    </div>
+    <div class="field"><label>Information still required</label><textarea id="f-infoOutstanding" rows="2"></textarea></div>
+  </div>
+
+  <div class="section">
+    <h3>Contacts</h3>
+    <div class="field-grid field-grid-2">
+      <div class="field"><label>Insured Phone</label><input type="tel" id="f-insuredPhone"></div>
+      <div class="field"><label>Insured Email</label><input type="email" id="f-insuredEmail"></div>
+      <div class="field"><label>Builder/Adjuster Rep Name</label><input type="text" id="f-builderRepName"></div>
+      <div class="field"><label>Rep Phone</label><input type="tel" id="f-builderRepPhone"></div>
+      <div class="field"><label>Rep Email</label><input type="email" id="f-builderRepEmail"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Job Volume & Value</h3>
+    <div class="field-grid field-grid-3">
+      <div class="field"><label>Item Count</label><input type="number" id="f-itemCount" min="0" placeholder="e.g. 47"></div>
+      <div class="field">
+        <label>Quoted Value (ex GST)</label>
+        <div class="input-prefix"><span class="prefix">$</span><input type="number" id="f-jobValue" min="0" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="field">
+        <label>Final Invoiced Value (ex GST)</label>
+        <div class="input-prefix"><span class="prefix">$</span><input type="number" id="f-invoicedValue" min="0" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="field"><label>Quote Accepted</label><select id="f-quoteAccepted">
+        <option value="pending">Pending</option><option value="yes">Yes</option><option value="no">No</option>
+      </select></div>
+      <div class="field"><label>Non-Restore Report</label><select id="f-nonRestoreReport">
+        <option value="not_required">Not required</option><option value="yes">Yes — done</option><option value="no">No — outstanding</option>
+      </select></div>
+      <div class="field"><label>Delivery Arranged</label><select id="f-deliveryArranged">
+        <option value="no">No</option><option value="yes">Yes</option>
+      </select></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Process Stages</h3>
+    <div id="stages-list"></div>
+  </div>
+
+  <div class="section">
+    <h3>Global Job Notes</h3>
+    <textarea id="f-globalNotes" rows="5"></textarea>
+  </div>
+
+  <div class="section">
+    <h3>Activity Log</h3>
+    <div id="activity-log" class="activity-log"></div>
+  </div>
+
+  <div style="display: flex; justify-content: flex-end; gap: 8px; padding-bottom: 24px;">
+    <button class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveJob()">Save Job</button>
+  </div>
+</div>
+
+<div id="print-area"></div>
+
+<div id="delete-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>Delete job?</h3>
+    <p id="delete-modal-text"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>Settings</h3>
+    <div class="field"><label>SLA threshold (days a stage can sit before flagging)</label><input type="number" id="s-slaDays" min="1" max="60"></div>
+    <div class="field"><label>Your name (for activity log)</label><input type="text" id="s-userName"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideSettings()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CUSTOMERS = ['Coathanger Services','Linx Restorations','Steamatic Melbourne','Steamatic Ballarat','Steamatic Brimbank','Steamatic Geelong','Other'];
+
+const STAGES = [
+  { id: 'logged', label: 'Job Logged', desc: 'Call received, items collected/dropped off' },
+  { id: 'quote_sorting', label: 'Quote / Sorting Started', desc: 'Initial assessment underway' },
+  { id: 'sorting', label: 'Sorting Process', desc: 'Sorting started → finished' },
+  { id: 'tagging', label: 'Tagging & Laundry Sort', desc: 'Item tags printed, laundry sorted for washing' },
+  { id: 'quote_sent', label: 'Quote Sent', desc: 'Awaiting customer acceptance' },
+  { id: 'production', label: 'Production', desc: 'Dry cleaning + laundry production' },
+  { id: 'production_complete', label: 'Production Complete', desc: 'All items processed' },
+  { id: 'dispatch', label: 'Dispatch', desc: 'Dispatch started → completed' },
+  { id: 'finalised', label: 'Job Finalised', desc: 'All items accounted for, outsourcing checked' },
+  { id: 'delivered', label: 'Delivered', desc: 'Delivery arranged & complete' }
+];
+
+const STATUS_OPTS = ['not_started', 'in_progress', 'complete', 'na'];
+const STATUS_LABEL = { not_started: 'Not started', in_progress: 'In progress', complete: 'Complete', na: 'N/A' };
+
+let jobs = [];
+let editingJob = null;
+let pendingDelete = null;
+let expandedStages = new Set();
+let settings = { slaDays: 7, userName: '' };
+
+const STORAGE_KEY = 'restorejobview_jobs_v1';
+const SETTINGS_KEY = 'restorejobview_settings_v1';
+
+function loadSettings() {
+  try { const raw = localStorage.getItem(SETTINGS_KEY); if (raw) settings = { ...settings, ...JSON.parse(raw) }; }
+  catch (e) { console.error(e); }
+}
+function persistSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+
+function loadJobs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    jobs = raw ? JSON.parse(raw) : [];
+    jobs.forEach(j => {
+      ['nickname','insuredPhone','insuredEmail','builderRepName','builderRepPhone','builderRepEmail','itemCount','jobValue','invoicedValue'].forEach(f => { if (j[f] === undefined) j[f] = ''; });
+      if (!j.activity) j.activity = [];
+      Object.keys(j.stages || {}).forEach(sid => {
+        if (j.stages[sid].startedAt === undefined) j.stages[sid].startedAt = null;
+        if (j.stages[sid].completedAt === undefined) j.stages[sid].completedAt = null;
+      });
+    });
+    jobs.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  } catch (e) { console.error(e); jobs = []; }
+}
+function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs)); }
+
+function blankJob() {
+  return {
+    id: '', jobRef: '', nickname: '',
+    customer: CUSTOMERS[0], customerOther: '',
+    insuredName: '', claimNumber: '',
+    insuredPhone: '', insuredEmail: '',
+    builderRepName: '', builderRepPhone: '', builderRepEmail: '',
+    itemCount: '', jobValue: '', invoicedValue: '',
+    dateLogged: new Date().toISOString().slice(0, 10),
+    collectionStatus: 'pending', infoOutstanding: '',
+    quoteAccepted: 'pending', nonRestoreReport: 'not_required', deliveryArranged: 'no',
+    globalNotes: '',
+    stages: STAGES.reduce((a, s) => { a[s.id] = { status: 'not_started', notes: '', startedAt: null, completedAt: null }; return a; }, {}),
+    activity: [],
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  };
+}
+
+function calcProgress(j) {
+  const total = STAGES.length;
+  const done = STAGES.filter(s => j.stages[s.id]?.status === 'complete' || j.stages[s.id]?.status === 'na').length;
+  return Math.round((done / total) * 100);
+}
+
+function getJobStatus(j) {
+  if (j.quoteAccepted === 'no') return { key: 'quote_declined', label: 'Quote Declined' };
+  const s = j.stages;
+  if (s.delivered?.status === 'complete') return { key: 'complete', label: 'Complete' };
+  if (s.dispatch?.status === 'in_progress' || s.dispatch?.status === 'complete') return { key: 'dispatch', label: 'Dispatch' };
+  if (s.production_complete?.status === 'complete') return { key: 'dispatch', label: 'Production Complete' };
+  if (s.production?.status === 'in_progress' || s.production?.status === 'complete') return { key: 'production', label: 'In Production' };
+  if (s.quote_sent?.status === 'complete' && j.quoteAccepted === 'pending') return { key: 'quote_sent', label: 'Quote Sent' };
+  if (s.quote_sent?.status === 'in_progress') return { key: 'quote_sent', label: 'Quote Sent' };
+  if (s.tagging?.status === 'in_progress' || s.tagging?.status === 'complete') return { key: 'sorting', label: 'Tagging & Laundry' };
+  if (s.sorting?.status === 'in_progress' || s.sorting?.status === 'complete') return { key: 'sorting', label: 'Sorting' };
+  if (s.quote_sorting?.status === 'in_progress' || s.quote_sorting?.status === 'complete') return { key: 'quoting', label: 'Quoting' };
+  return { key: 'logged', label: 'Job Logged' };
+}
+
+function getSlaBreach(j) {
+  const cutoff = Date.now() - (settings.slaDays * 24 * 60 * 60 * 1000);
+  for (const s of STAGES) {
+    const st = j.stages[s.id];
+    if (st?.status === 'in_progress' && st.startedAt && new Date(st.startedAt).getTime() < cutoff) {
+      const days = Math.floor((Date.now() - new Date(st.startedAt).getTime()) / (24*60*60*1000));
+      return { stage: s.label, days };
+    }
+  }
+  return null;
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+// Currency formatters
+function fmtCurrency(n) {
+  const v = parseFloat(n);
+  if (isNaN(v) || v === 0) return '—';
+  return '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function fmtCurrencyFull(n) {
+  const v = parseFloat(n);
+  if (isNaN(v) || v === 0) return '$0.00';
+  return '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtCurrencyBig(n) {
+  const v = parseFloat(n) || 0;
+  return v.toLocaleString('en-AU', { maximumFractionDigits: 0 });
+}
+
+function formatDateTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('en-AU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function logActivity(j, desc) {
+  if (!j.activity) j.activity = [];
+  j.activity.unshift({ ts: new Date().toISOString(), user: settings.userName || 'Unknown', desc });
+  if (j.activity.length > 100) j.activity = j.activity.slice(0, 100);
+}
+
+function populateCustomerSelects() {
+  const filter = document.getElementById('customer-filter');
+  const editor = document.getElementById('f-customer');
+  const reportFilter = document.getElementById('r-customer');
+  CUSTOMERS.forEach(c => {
+    [filter, editor, reportFilter].forEach(sel => {
+      const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o);
+    });
+  });
+}
+
+function switchView(view) {
+  document.getElementById('dashboard-view').classList.add('hidden');
+  document.getElementById('reports-view').classList.add('hidden');
+  document.getElementById('editor-view').classList.add('hidden');
+  document.getElementById('nav-dashboard').classList.remove('active');
+  document.getElementById('nav-reports').classList.remove('active');
+  if (view === 'dashboard') {
+    document.getElementById('dashboard-view').classList.remove('hidden');
+    document.getElementById('nav-dashboard').classList.add('active');
+    render();
+  } else if (view === 'reports') {
+    document.getElementById('reports-view').classList.remove('hidden');
+    document.getElementById('nav-reports').classList.add('active');
+  }
+  window.scrollTo(0, 0);
+}
+
+// Financial calculations across a list of jobs
+function calcFinancials(jobsList) {
+  const valueInWork = jobsList
+    .filter(j => calcProgress(j) < 100 && j.quoteAccepted !== 'no')
+    .reduce((s, j) => s + (parseFloat(j.jobValue) || 0), 0);
+  const valueAwaitingQuote = jobsList
+    .filter(j => j.quoteAccepted === 'pending')
+    .reduce((s, j) => s + (parseFloat(j.jobValue) || 0), 0);
+  const valueCompleted = jobsList
+    .filter(j => calcProgress(j) === 100)
+    .reduce((s, j) => s + (parseFloat(j.invoicedValue) || parseFloat(j.jobValue) || 0), 0);
+  const totalQuoted = jobsList.reduce((s, j) => s + (parseFloat(j.jobValue) || 0), 0);
+  const totalInvoiced = jobsList.reduce((s, j) => s + (parseFloat(j.invoicedValue) || 0), 0);
+  return { valueInWork, valueAwaitingQuote, valueCompleted, totalQuoted, totalInvoiced };
+}
+
+function render() {
+  loadJobs();
+  const active = jobs.filter(j => calcProgress(j) < 100).length;
+  const complete = jobs.filter(j => calcProgress(j) === 100).length;
+  const awaitingQuote = jobs.filter(j => j.quoteAccepted === 'pending' && j.stages.quote_sent && (j.stages.quote_sent.status === 'complete' || j.stages.quote_sent.status === 'in_progress')).length;
+  const slaBreaches = jobs.filter(j => getSlaBreach(j)).length;
+  const fin = calcFinancials(jobs);
+
+  document.getElementById('fin-banner').innerHTML = `
+    <div class="fin-cell">
+      <div class="fin-label">Value in Work</div>
+      <div class="fin-value"><span class="currency">$</span>${fmtCurrencyBig(fin.valueInWork)}</div>
+      <div class="fin-sub">Active jobs · ex GST</div>
+    </div>
+    <div class="fin-cell">
+      <div class="fin-label">Awaiting Quote Acceptance</div>
+      <div class="fin-value"><span class="currency">$</span>${fmtCurrencyBig(fin.valueAwaitingQuote)}</div>
+      <div class="fin-sub">Quoted · pending decision</div>
+    </div>
+    <div class="fin-cell">
+      <div class="fin-label">Completed Value</div>
+      <div class="fin-value"><span class="currency">$</span>${fmtCurrencyBig(fin.valueCompleted)}</div>
+      <div class="fin-sub">Invoiced or quoted</div>
+    </div>
+    <div class="fin-cell">
+      <div class="fin-label">Total Pipeline</div>
+      <div class="fin-value"><span class="currency">$</span>${fmtCurrencyBig(fin.totalQuoted)}</div>
+      <div class="fin-sub">All jobs · ex GST</div>
+    </div>
+  `;
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card total"><p class="stat-label">Total Jobs</p><p class="stat-value navy">${jobs.length}</p></div>
+    <div class="stat-card active"><p class="stat-label">Active</p><p class="stat-value amber">${active}</p></div>
+    <div class="stat-card quote"><p class="stat-label">Awaiting Quote</p><p class="stat-value navy">${awaitingQuote}</p></div>
+    <div class="stat-card sla"><p class="stat-label">SLA Breaches</p><p class="stat-value red">${slaBreaches}</p></div>
+    <div class="stat-card complete"><p class="stat-label">Complete</p><p class="stat-value green">${complete}</p></div>
+  `;
+
+  const search = document.getElementById('search').value.toLowerCase();
+  const cf = document.getElementById('customer-filter').value;
+  const sf = document.getElementById('status-filter').value;
+
+  const filtered = jobs.filter(j => {
+    if (cf !== 'all' && j.customer !== cf) return false;
+    const p = calcProgress(j);
+    if (sf === 'active' && p === 100) return false;
+    if (sf === 'complete' && p < 100) return false;
+    if (sf === 'sla' && !getSlaBreach(j)) return false;
+    if (search) {
+      return ((j.jobRef||'') + (j.nickname||'') + (j.insuredName||'') + (j.claimNumber||'') + (j.customer||'')).toLowerCase().includes(search);
+    }
+    return true;
+  });
+
+  const list = document.getElementById('job-list');
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><p>No jobs match these filters</p><p class="sub">Click "New Job" or "Template" to get started.</p></div>`;
+    return;
+  }
+
+  const filteredQuoted = filtered.reduce((s, j) => s + (parseFloat(j.jobValue) || 0), 0);
+  const filteredItems = filtered.reduce((s, j) => s + (parseInt(j.itemCount) || 0), 0);
+
+  let html = `<div class="jobs-table-wrap"><table class="jobs-table">
+    <thead><tr><th>Job Ref</th><th>Nickname</th><th>Customer</th><th>Insured / Claim</th><th class="right">Items</th><th class="right">Value</th><th>Status</th><th>Progress</th><th></th></tr></thead><tbody>`;
+
+  filtered.forEach(j => {
+    const p = calcProgress(j);
+    const isComplete = p === 100;
+    const status = getJobStatus(j);
+    const sla = getSlaBreach(j);
+    const customerDisplay = j.customer === 'Other' && j.customerOther ? j.customerOther : j.customer;
+    const valueToShow = isComplete && j.invoicedValue ? j.invoicedValue : j.jobValue;
+    html += `<tr class="${sla ? 'sla-breach' : ''}" onclick="editJob('${j.id}')">
+      <td><div class="job-ref-cell">${escapeHtml(j.jobRef || '—')}${sla ? ` <span class="sla-flag">⚠ ${sla.days}d</span>` : ''}</div></td>
+      <td class="nickname-cell">${escapeHtml(j.nickname || '—')}</td>
+      <td class="customer-cell">${escapeHtml(customerDisplay)}</td>
+      <td class="insured-cell">${escapeHtml(j.insuredName || '—')}${j.claimNumber ? '<br>' + escapeHtml(j.claimNumber) : ''}</td>
+      <td class="right" style="font-variant-numeric: tabular-nums; color: var(--slate-700);">${j.itemCount || '—'}</td>
+      <td class="right value-cell">${valueToShow ? fmtCurrency(valueToShow) : '—'}</td>
+      <td><span class="status-tag status-${status.key}">${escapeHtml(status.label)}</span></td>
+      <td class="progress-cell"><div class="progress-cell-inner"><div class="progress-bar"><div class="progress-fill ${isComplete ? 'complete' : 'active'}" style="width: ${p}%;"></div></div><span class="progress-pct">${p}%</span></div></td>
+      <td class="actions-cell" onclick="event.stopPropagation();">
+        <button class="btn btn-icon" onclick="askDelete('${j.id}')" title="Delete">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </td>
+    </tr>`;
+  });
+  html += `</tbody>
+    <tfoot><tr class="tfoot-row">
+      <td colspan="4">${filtered.length} job${filtered.length === 1 ? '' : 's'} shown</td>
+      <td class="right">${filteredItems || '—'}</td>
+      <td class="right">${fmtCurrency(filteredQuoted)}</td>
+      <td colspan="3"></td>
+    </tr></tfoot>
+  </table></div>`;
+  list.innerHTML = html;
+}
+
+function newJob() { editingJob = blankJob(); showEditor(); }
+
+function editJob(id) {
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  editingJob = JSON.parse(JSON.stringify(j));
+  showEditor();
+}
+
+function showEditor() {
+  document.getElementById('dashboard-view').classList.add('hidden');
+  document.getElementById('reports-view').classList.add('hidden');
+  document.getElementById('editor-view').classList.remove('hidden');
+  document.getElementById('editor-title').textContent = editingJob.id ? 'Edit Job' : 'New Job';
+  const set = (id, val) => document.getElementById(id).value = val || '';
+  set('f-jobRef', editingJob.jobRef);
+  set('f-nickname', editingJob.nickname);
+  set('f-customer', editingJob.customer || CUSTOMERS[0]);
+  set('f-customerOther', editingJob.customerOther);
+  set('f-insuredName', editingJob.insuredName);
+  set('f-claimNumber', editingJob.claimNumber);
+  set('f-insuredPhone', editingJob.insuredPhone);
+  set('f-insuredEmail', editingJob.insuredEmail);
+  set('f-builderRepName', editingJob.builderRepName);
+  set('f-builderRepPhone', editingJob.builderRepPhone);
+  set('f-builderRepEmail', editingJob.builderRepEmail);
+  set('f-itemCount', editingJob.itemCount);
+  set('f-jobValue', editingJob.jobValue);
+  set('f-invoicedValue', editingJob.invoicedValue);
+  set('f-dateLogged', editingJob.dateLogged);
+  set('f-collectionStatus', editingJob.collectionStatus || 'pending');
+  set('f-infoOutstanding', editingJob.infoOutstanding);
+  set('f-quoteAccepted', editingJob.quoteAccepted || 'pending');
+  set('f-nonRestoreReport', editingJob.nonRestoreReport || 'not_required');
+  set('f-deliveryArranged', editingJob.deliveryArranged || 'no');
+  set('f-globalNotes', editingJob.globalNotes);
+  toggleCustomerOther();
+  expandedStages.clear();
+  renderStages();
+  renderActivityLog();
+  updateProgressDisplay();
+  window.scrollTo(0, 0);
+}
+
+function toggleCustomerOther() {
+  const v = document.getElementById('f-customer').value;
+  document.getElementById('f-customer-other-wrap').classList.toggle('hidden', v !== 'Other');
+}
+
+function renderStages() {
+  const c = document.getElementById('stages-list');
+  let html = '';
+  const cutoff = Date.now() - (settings.slaDays * 24 * 60 * 60 * 1000);
+  STAGES.forEach((s, idx) => {
+    const st = editingJob.stages[s.id] || { status: 'not_started', notes: '', startedAt: null, completedAt: null };
+    const open = expandedStages.has(s.id);
+    const iconHtml = st.status === 'complete' ?
+      '<svg class="icon-lg stage-icon complete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>' :
+      st.status === 'in_progress' ?
+      '<svg class="icon-lg stage-icon in_progress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' :
+      '<svg class="icon-lg stage-icon not_started" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>';
+    const stageStatusClass = st.status === 'complete' ? 'status-complete-stage' : 'status-' + st.status;
+    let timestampHtml = '';
+    if (st.startedAt || st.completedAt) {
+      const parts = [];
+      if (st.startedAt) parts.push('Started ' + formatDateTime(st.startedAt));
+      if (st.completedAt) parts.push('Completed ' + formatDateTime(st.completedAt));
+      timestampHtml = `<p class="timestamps">${parts.join(' · ')}</p>`;
+    }
+    let slaWarn = '';
+    if (st.status === 'in_progress' && st.startedAt && new Date(st.startedAt).getTime() < cutoff) {
+      const days = Math.floor((Date.now() - new Date(st.startedAt).getTime()) / (24*60*60*1000));
+      slaWarn = `<p class="sla-warn">⚠ Sitting in this stage for ${days} days (SLA: ${settings.slaDays}d)</p>`;
+    }
+    const breach = st.status === 'in_progress' && st.startedAt && new Date(st.startedAt).getTime() < cutoff;
+    html += `<div class="stage-row ${breach ? 'sla-breach' : ''}">
+      <button class="stage-toggle" onclick="toggleStage('${s.id}')">
+        <div class="stage-left">
+          <span class="stage-num">${idx + 1}</span>
+          ${iconHtml}
+          <div class="stage-info">
+            <p>${escapeHtml(s.label)}</p>
+            <p>${escapeHtml(s.desc)}</p>
+            ${timestampHtml}
+            ${slaWarn}
+          </div>
+        </div>
+        <div class="stage-right">
+          <span class="status-pill ${stageStatusClass}">${STATUS_LABEL[st.status]}</span>
+          <svg class="icon-sm chevron ${open ? 'open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </button>
+      <div class="stage-detail ${open ? 'open' : ''}">
+        <div class="status-btns">
+          ${STATUS_OPTS.map(opt => {
+            const cls = opt === 'complete' ? 'status-complete-stage' : 'status-' + opt;
+            return `<button class="status-btn ${st.status === opt ? 'active ' + cls : ''}" onclick="setStageStatus('${s.id}', '${opt}')">${STATUS_LABEL[opt]}</button>`;
+          }).join('')}
+        </div>
+        <textarea oninput="setStageNotes('${s.id}', this.value)" rows="2" placeholder="Notes for ${escapeHtml(s.label)}...">${escapeHtml(st.notes)}</textarea>
+      </div>
+    </div>`;
+  });
+  c.innerHTML = html;
+}
+
+function renderActivityLog() {
+  const c = document.getElementById('activity-log');
+  if (!editingJob.activity || editingJob.activity.length === 0) {
+    c.innerHTML = '<div class="activity-log-empty">No activity yet — changes will be logged here.</div>';
+    return;
+  }
+  c.innerHTML = editingJob.activity.map(a =>
+    `<div class="activity-item"><div class="time">${formatDateTime(a.ts)}${a.user ? ' · ' + escapeHtml(a.user) : ''}</div><div class="desc">${escapeHtml(a.desc)}</div></div>`
+  ).join('');
+}
+
+function toggleStage(id) {
+  if (expandedStages.has(id)) expandedStages.delete(id);
+  else expandedStages.add(id);
+  renderStages();
+}
+
+function setStageStatus(id, status) {
+  const st = editingJob.stages[id];
+  const oldStatus = st.status;
+  if (oldStatus === status) return;
+  st.status = status;
+  const now = new Date().toISOString();
+  if (status === 'in_progress' && !st.startedAt) st.startedAt = now;
+  if (status === 'complete' && !st.completedAt) st.completedAt = now;
+  if (status === 'complete' && !st.startedAt) st.startedAt = now;
+  const stageLabel = STAGES.find(s => s.id === id)?.label || id;
+  logActivity(editingJob, `${stageLabel}: ${STATUS_LABEL[oldStatus]} → ${STATUS_LABEL[status]}`);
+  renderStages();
+  renderActivityLog();
+  updateProgressDisplay();
+}
+
+function setStageNotes(id, notes) { editingJob.stages[id].notes = notes; }
+
+function updateProgressDisplay() {
+  const p = calcProgress(editingJob);
+  document.getElementById('editor-progress').textContent = p + '% complete';
+  const bar = document.getElementById('editor-progress-bar');
+  bar.style.width = p + '%';
+  bar.className = 'progress-fill ' + (p === 100 ? 'complete' : 'active');
+}
+
+function readEditorForm() {
+  const get = id => document.getElementById(id).value.trim();
+  editingJob.jobRef = get('f-jobRef');
+  editingJob.nickname = get('f-nickname');
+  editingJob.customer = document.getElementById('f-customer').value;
+  editingJob.customerOther = get('f-customerOther');
+  editingJob.insuredName = get('f-insuredName');
+  editingJob.claimNumber = get('f-claimNumber');
+  editingJob.insuredPhone = get('f-insuredPhone');
+  editingJob.insuredEmail = get('f-insuredEmail');
+  editingJob.builderRepName = get('f-builderRepName');
+  editingJob.builderRepPhone = get('f-builderRepPhone');
+  editingJob.builderRepEmail = get('f-builderRepEmail');
+  editingJob.itemCount = get('f-itemCount');
+  editingJob.jobValue = get('f-jobValue');
+  editingJob.invoicedValue = get('f-invoicedValue');
+  editingJob.dateLogged = document.getElementById('f-dateLogged').value;
+  editingJob.collectionStatus = document.getElementById('f-collectionStatus').value;
+  editingJob.infoOutstanding = document.getElementById('f-infoOutstanding').value;
+  editingJob.quoteAccepted = document.getElementById('f-quoteAccepted').value;
+  editingJob.nonRestoreReport = document.getElementById('f-nonRestoreReport').value;
+  editingJob.deliveryArranged = document.getElementById('f-deliveryArranged').value;
+  editingJob.globalNotes = document.getElementById('f-globalNotes').value;
+}
+
+function detectChangesAndLog(oldJob, newJob) {
+  if (!oldJob) return;
+  const fieldNames = {
+    jobRef: 'Job Ref', nickname: 'Nickname', customer: 'Customer', customerOther: 'Customer name',
+    insuredName: 'Insured', claimNumber: 'Claim Number',
+    insuredPhone: 'Insured Phone', insuredEmail: 'Insured Email',
+    builderRepName: 'Rep Name', builderRepPhone: 'Rep Phone', builderRepEmail: 'Rep Email',
+    itemCount: 'Item Count', jobValue: 'Quoted Value', invoicedValue: 'Invoiced Value',
+    dateLogged: 'Date Logged', collectionStatus: 'Collection',
+    quoteAccepted: 'Quote Accepted', nonRestoreReport: 'Non-Restore Report', deliveryArranged: 'Delivery Arranged'
+  };
+  Object.keys(fieldNames).forEach(k => {
+    if ((oldJob[k] || '') !== (newJob[k] || '')) {
+      logActivity(newJob, `${fieldNames[k]}: "${oldJob[k] || ''}" → "${newJob[k] || ''}"`);
+    }
+  });
+}
+
+function saveJob() {
+  readEditorForm();
+  if (!editingJob.jobRef) { alert('Job reference is required.'); return; }
+  editingJob.updatedAt = new Date().toISOString();
+  if (!editingJob.id) {
+    editingJob.id = 'job_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    logActivity(editingJob, 'Job created');
+    jobs.push(editingJob);
+  } else {
+    const idx = jobs.findIndex(j => j.id === editingJob.id);
+    const old = idx >= 0 ? jobs[idx] : null;
+    detectChangesAndLog(old, editingJob);
+    if (idx >= 0) jobs[idx] = editingJob;
+    else jobs.push(editingJob);
+  }
+  persist();
+  cancelEdit();
+}
+
+function cancelEdit() {
+  editingJob = null;
+  switchView('dashboard');
+}
+
+function askDelete(id) {
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  pendingDelete = id;
+  document.getElementById('delete-modal-text').textContent = `${j.jobRef || 'Untitled'}${j.nickname ? ' — ' + j.nickname : ''}. This cannot be undone.`;
+  document.getElementById('delete-modal').classList.remove('hidden');
+}
+function hideDeleteModal() { pendingDelete = null; document.getElementById('delete-modal').classList.add('hidden'); }
+function confirmDelete() {
+  if (pendingDelete) { jobs = jobs.filter(j => j.id !== pendingDelete); persist(); }
+  hideDeleteModal();
+  render();
+}
+
+function openSettings() {
+  document.getElementById('s-slaDays').value = settings.slaDays;
+  document.getElementById('s-userName').value = settings.userName;
+  document.getElementById('settings-modal').classList.remove('hidden');
+}
+function hideSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+function saveSettings() {
+  const days = parseInt(document.getElementById('s-slaDays').value);
+  if (!isNaN(days) && days >= 1) settings.slaDays = days;
+  settings.userName = document.getElementById('s-userName').value.trim();
+  persistSettings();
+  hideSettings();
+  render();
+}
+
+// Single-job text report
+function exportJobReport() {
+  readEditorForm();
+  const j = editingJob;
+  const lines = [];
+  lines.push('MASTER TEXTILE RESTORATION');
+  lines.push('RESTORATION JOB REPORT');
+  lines.push('========================');
+  lines.push('Job Ref: ' + j.jobRef);
+  if (j.nickname) lines.push('Nickname: ' + j.nickname);
+  lines.push('Customer: ' + (j.customer === 'Other' ? j.customerOther : j.customer));
+  lines.push('Insured: ' + j.insuredName);
+  lines.push('Claim Number: ' + j.claimNumber);
+  lines.push('Date Logged: ' + j.dateLogged);
+  lines.push('Progress: ' + calcProgress(j) + '%');
+  lines.push('Status: ' + getJobStatus(j).label);
+  if (j.itemCount) lines.push('Item Count: ' + j.itemCount);
+  if (j.jobValue) lines.push('Quoted Value: ' + fmtCurrencyFull(j.jobValue) + ' (ex GST)');
+  if (j.invoicedValue) lines.push('Invoiced Value: ' + fmtCurrencyFull(j.invoicedValue) + ' (ex GST)');
+  lines.push('');
+  lines.push('CONTACTS'); lines.push('--------');
+  if (j.insuredPhone) lines.push('Insured Phone: ' + j.insuredPhone);
+  if (j.insuredEmail) lines.push('Insured Email: ' + j.insuredEmail);
+  if (j.builderRepName) lines.push('Builder Rep: ' + j.builderRepName);
+  if (j.builderRepPhone) lines.push('Rep Phone: ' + j.builderRepPhone);
+  if (j.builderRepEmail) lines.push('Rep Email: ' + j.builderRepEmail);
+  lines.push('');
+  lines.push('KEY FLAGS'); lines.push('---------');
+  lines.push('Collection: ' + j.collectionStatus);
+  lines.push('Quote Accepted: ' + j.quoteAccepted);
+  lines.push('Non-Restore Report: ' + j.nonRestoreReport);
+  lines.push('Delivery Arranged: ' + j.deliveryArranged);
+  if (j.infoOutstanding) { lines.push(''); lines.push('INFO OUTSTANDING'); lines.push(j.infoOutstanding); }
+  lines.push(''); lines.push('STAGES'); lines.push('------');
+  STAGES.forEach(s => {
+    const st = j.stages[s.id];
+    lines.push('');
+    lines.push('[' + STATUS_LABEL[st.status] + '] ' + s.label);
+    if (st.startedAt) lines.push('  Started: ' + formatDateTime(st.startedAt));
+    if (st.completedAt) lines.push('  Completed: ' + formatDateTime(st.completedAt));
+    if (st.notes) lines.push('  Notes: ' + st.notes);
+  });
+  if (j.globalNotes) { lines.push(''); lines.push('GLOBAL NOTES'); lines.push('------------'); lines.push(j.globalNotes); }
+  if (j.activity && j.activity.length > 0) {
+    lines.push(''); lines.push('ACTIVITY LOG'); lines.push('------------');
+    j.activity.forEach(a => lines.push(formatDateTime(a.ts) + (a.user ? ' [' + a.user + ']' : '') + ' — ' + a.desc));
+  }
+  lines.push(''); lines.push('Generated ' + new Date().toLocaleString('en-AU'));
+  download((j.jobRef || 'job') + '_report.txt', lines.join('\n'), 'text/plain');
+}
+
+// Print production sheet
+function printJobSheet() {
+  readEditorForm();
+  const j = editingJob;
+  const customerDisplay = j.customer === 'Other' && j.customerOther ? j.customerOther : j.customer;
+  const html = `
+    <div class="print-sheet">
+      <div class="print-header">
+        <div><h1>Master Textile Restoration</h1><p>Production Job Sheet</p></div>
+        <div style="text-align: right;"><h1 style="font-size: 28px;">${escapeHtml(j.jobRef || '—')}</h1>${j.nickname ? `<p>${escapeHtml(j.nickname)}</p>` : ''}</div>
+      </div>
+      <div class="print-grid">
+        <div><div class="label">Customer</div><div class="value">${escapeHtml(customerDisplay)}</div></div>
+        <div><div class="label">Date Logged</div><div class="value">${escapeHtml(formatDate(j.dateLogged))}</div></div>
+        <div><div class="label">Insured Name</div><div class="value">${escapeHtml(j.insuredName || '—')}</div></div>
+        <div><div class="label">Claim Number</div><div class="value">${escapeHtml(j.claimNumber || '—')}</div></div>
+        <div><div class="label">Item Count</div><div class="value">${escapeHtml(j.itemCount || '—')}</div></div>
+        <div><div class="label">Quoted Value (ex GST)</div><div class="value">${fmtCurrencyFull(j.jobValue)}</div></div>
+        <div><div class="label">Insured Contact</div><div class="value">${escapeHtml(j.insuredPhone || '—')}<br>${escapeHtml(j.insuredEmail || '')}</div></div>
+        <div><div class="label">Builder Rep</div><div class="value">${escapeHtml(j.builderRepName || '—')}<br>${escapeHtml(j.builderRepPhone || '')}</div></div>
+      </div>
+      ${j.infoOutstanding ? `<div class="print-section"><h2>Information Outstanding</h2><p>${escapeHtml(j.infoOutstanding)}</p></div>` : ''}
+      <div class="print-section">
+        <h2>Process Stages</h2>
+        <table class="print-stages">
+          ${STAGES.map(s => {
+            const st = j.stages[s.id];
+            return `<tr><td><span class="print-checkbox"></span>${escapeHtml(s.label)}</td><td>${STATUS_LABEL[st.status]}</td><td>${st.notes ? escapeHtml(st.notes) : ''}</td></tr>`;
+          }).join('')}
+        </table>
+      </div>
+      ${j.globalNotes ? `<div class="print-section"><h2>Job Notes</h2><p>${escapeHtml(j.globalNotes)}</p></div>` : ''}
+      <div class="print-section">
+        <h2>Sign-Off</h2>
+        <table class="print-stages">
+          <tr><td style="width: 33%;">Sorted by:</td><td style="width: 33%;">Produced by:</td><td>Dispatched by:</td></tr>
+          <tr><td style="height: 40px;">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        </table>
+      </div>
+      <div class="print-footer">Generated ${new Date().toLocaleString('en-AU')} · RestoreJobView</div>
+    </div>`;
+  document.getElementById('print-area').innerHTML = html;
+  window.print();
+}
+
+// Multi-job report
+function runReport() {
+  loadJobs();
+  const customer = document.getElementById('r-customer').value;
+  const status = document.getElementById('r-status').value;
+  const fromDate = document.getElementById('r-from').value;
+  const toDate = document.getElementById('r-to').value;
+  const groupBy = document.getElementById('r-groupby').value;
+
+  const filtered = jobs.filter(j => {
+    if (customer !== 'all' && j.customer !== customer) return false;
+    const p = calcProgress(j);
+    if (status === 'active' && p === 100) return false;
+    if (status === 'complete' && p < 100) return false;
+    if (status === 'sla' && !getSlaBreach(j)) return false;
+    if (status === 'quote_pending' && j.quoteAccepted !== 'pending') return false;
+    if (status === 'quote_declined' && j.quoteAccepted !== 'no') return false;
+    if (fromDate && j.dateLogged < fromDate) return false;
+    if (toDate && j.dateLogged > toDate) return false;
+    return true;
+  });
+
+  const fin = calcFinancials(filtered);
+  const totalItems = filtered.reduce((s, j) => s + (parseInt(j.itemCount) || 0), 0);
+  const avgProgress = filtered.length ? Math.round(filtered.reduce((s, j) => s + calcProgress(j), 0) / filtered.length) : 0;
+  const slaCount = filtered.filter(j => getSlaBreach(j)).length;
+
+  let summaryFilters = [];
+  if (customer !== 'all') summaryFilters.push('Customer: ' + customer);
+  if (status !== 'all') summaryFilters.push('Status: ' + status);
+  if (fromDate) summaryFilters.push('From: ' + fromDate);
+  if (toDate) summaryFilters.push('To: ' + toDate);
+
+  let html = `<div class="section">
+    <div class="section-header">
+      <h3>Report Results</h3>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary btn-sm" onclick="exportReportCsv()">Export CSV</button>
+        <button class="btn btn-gold btn-sm" onclick="printReport()">Print / PDF</button>
+      </div>
+    </div>
+    <div class="report-summary">
+      <p><strong>${filtered.length}</strong> job${filtered.length === 1 ? '' : 's'} matched ${summaryFilters.length ? '(' + summaryFilters.join(', ') + ')' : '(all jobs)'}.</p>
+      <p style="margin-top: 8px;">
+        Value in Work: <strong>${fmtCurrencyFull(fin.valueInWork)}</strong> ·
+        Awaiting Quote: <strong>${fmtCurrencyFull(fin.valueAwaitingQuote)}</strong> ·
+        Completed Value: <strong>${fmtCurrencyFull(fin.valueCompleted)}</strong> ·
+        Total Pipeline: <strong>${fmtCurrencyFull(fin.totalQuoted)}</strong>
+      </p>
+      <p style="margin-top: 6px;">Total items: <strong>${totalItems}</strong> · Avg progress: <strong>${avgProgress}%</strong> · SLA breaches: <strong>${slaCount}</strong></p>
+    </div>`;
+
+  if (filtered.length === 0) {
+    html += '<p style="text-align: center; color: var(--slate-500); padding: 20px;">No jobs match.</p>';
+  } else if (groupBy !== 'none') {
+    // Grouped output
+    const groups = {};
+    filtered.forEach(j => {
+      let key;
+      if (groupBy === 'customer') key = j.customer === 'Other' && j.customerOther ? j.customerOther : j.customer;
+      else if (groupBy === 'status') key = getJobStatus(j).label;
+      groups[key] = groups[key] || [];
+      groups[key].push(j);
+    });
+    Object.keys(groups).sort().forEach(key => {
+      const grp = groups[key];
+      const grpFin = calcFinancials(grp);
+      html += `<div class="breakdown-card">
+        <h4>${escapeHtml(key)} — ${grp.length} job${grp.length === 1 ? '' : 's'}</h4>
+        <div class="breakdown-grid">
+          <div>In Work</div><div class="b">${fmtCurrencyFull(grpFin.valueInWork)}</div>
+          <div>Awaiting Quote</div><div class="b">${fmtCurrencyFull(grpFin.valueAwaitingQuote)}</div>
+          <div>Completed</div><div class="b">${fmtCurrencyFull(grpFin.valueCompleted)}</div>
+          <div>Total Pipeline</div><div class="b">${fmtCurrencyFull(grpFin.totalQuoted)}</div>
+        </div>
+      </div>`;
+    });
+    html += renderReportTable(filtered);
+  } else {
+    html += renderReportTable(filtered);
+  }
+  html += `</div>`;
+  document.getElementById('report-results').innerHTML = html;
+  window._lastReport = { filtered, summaryFilters, fin, totalItems, avgProgress, slaCount, groupBy };
+}
+
+function renderReportTable(filtered) {
+  let html = `<table class="report-table">
+    <thead><tr><th>Job Ref</th><th>Nickname</th><th>Customer</th><th>Insured</th><th>Logged</th><th class="right">Items</th><th class="right">Quoted $</th><th class="right">Invoiced $</th><th>Status</th><th class="right">%</th></tr></thead><tbody>`;
+  let tQuoted = 0, tInvoiced = 0, tItems = 0;
+  filtered.forEach(j => {
+    const status = getJobStatus(j);
+    const customerDisplay = j.customer === 'Other' && j.customerOther ? j.customerOther : j.customer;
+    tQuoted += parseFloat(j.jobValue) || 0;
+    tInvoiced += parseFloat(j.invoicedValue) || 0;
+    tItems += parseInt(j.itemCount) || 0;
+    html += `<tr>
+      <td style="font-family: ui-monospace, monospace; font-weight: 600;">${escapeHtml(j.jobRef)}</td>
+      <td>${escapeHtml(j.nickname || '—')}</td>
+      <td>${escapeHtml(customerDisplay)}</td>
+      <td>${escapeHtml(j.insuredName || '—')}</td>
+      <td>${escapeHtml(formatDate(j.dateLogged))}</td>
+      <td class="right">${j.itemCount || '—'}</td>
+      <td class="right">${j.jobValue ? fmtCurrencyFull(j.jobValue) : '—'}</td>
+      <td class="right">${j.invoicedValue ? fmtCurrencyFull(j.invoicedValue) : '—'}</td>
+      <td><span class="status-tag status-${status.key}">${escapeHtml(status.label)}</span></td>
+      <td class="right">${calcProgress(j)}%</td>
+    </tr>`;
+  });
+  html += `</tbody>
+    <tfoot><tr><td colspan="5">Totals</td><td class="right">${tItems}</td><td class="right">${fmtCurrencyFull(tQuoted)}</td><td class="right">${fmtCurrencyFull(tInvoiced)}</td><td colspan="2"></td></tr></tfoot>
+  </table>`;
+  return html;
+}
+
+function exportReportCsv() {
+  if (!window._lastReport) return;
+  const headers = ['jobRef','nickname','customer','insuredName','claimNumber','dateLogged','itemCount','jobValue','invoicedValue','status','progress','quoteAccepted','slaBreach'];
+  const rows = [headers.join(',')];
+  window._lastReport.filtered.forEach(j => {
+    const customerDisplay = j.customer === 'Other' && j.customerOther ? j.customerOther : j.customer;
+    const sla = getSlaBreach(j);
+    rows.push(toCsvRow([
+      j.jobRef, j.nickname, customerDisplay, j.insuredName, j.claimNumber, j.dateLogged,
+      j.itemCount, j.jobValue, j.invoicedValue, getJobStatus(j).label, calcProgress(j) + '%',
+      j.quoteAccepted, sla ? `${sla.stage} ${sla.days}d` : ''
+    ]));
+  });
+  // Add summary footer
+  const fin = window._lastReport.fin;
+  rows.push('');
+  rows.push('SUMMARY');
+  rows.push('Value in Work,' + (fin.valueInWork || 0));
+  rows.push('Awaiting Quote,' + (fin.valueAwaitingQuote || 0));
+  rows.push('Completed Value,' + (fin.valueCompleted || 0));
+  rows.push('Total Pipeline,' + (fin.totalQuoted || 0));
+  rows.push('Total Invoiced,' + (fin.totalInvoiced || 0));
+  rows.push('Total Items,' + window._lastReport.totalItems);
+  rows.push('Job Count,' + window._lastReport.filtered.length);
+  const stamp = new Date().toISOString().slice(0,10);
+  download('restorejobview_report_' + stamp + '.csv', rows.join('\n'), 'text/csv');
+}
+
+function printReport() {
+  if (!window._lastReport) return;
+  const r = window._lastReport;
+  let html = `<div class="print-sheet">
+    <div class="print-header">
+      <div><h1>Master Textile Restoration</h1><p>Job Status Report</p></div>
+      <div style="text-align: right;"><p>${new Date().toLocaleDateString('en-AU')}</p></div>
+    </div>
+    <div class="print-section">
+      <p><strong>${r.filtered.length}</strong> job${r.filtered.length === 1 ? '' : 's'} ${r.summaryFilters.length ? '— ' + r.summaryFilters.join(', ') : ''}</p>
+      <table class="print-stages" style="margin-top: 10px;">
+        <tr><td style="background: #f0f0f0;"><strong>Value in Work</strong></td><td class="right">${fmtCurrencyFull(r.fin.valueInWork)}</td>
+            <td style="background: #f0f0f0;"><strong>Awaiting Quote</strong></td><td class="right">${fmtCurrencyFull(r.fin.valueAwaitingQuote)}</td></tr>
+        <tr><td style="background: #f0f0f0;"><strong>Completed Value</strong></td><td class="right">${fmtCurrencyFull(r.fin.valueCompleted)}</td>
+            <td style="background: #f0f0f0;"><strong>Total Pipeline</strong></td><td class="right">${fmtCurrencyFull(r.fin.totalQuoted)}</td></tr>
+        <tr><td style="background: #f0f0f0;"><strong>Total Items</strong></td><td class="right">${r.totalItems}</td>
+            <td style="background: #f0f0f0;"><strong>SLA Breaches</strong></td><td class="right">${r.slaCount}</td></tr>
+      </table>
+    </div>
+    <table class="print-stages">
+      <tr style="background: #f0f0f0;"><td><strong>Job Ref</strong></td><td><strong>Customer</strong></td><td><strong>Insured</strong></td><td class="right"><strong>Quoted $</strong></td><td><strong>Status</strong></td><td class="right"><strong>%</strong></td></tr>`;
+  r.filtered.forEach(j => {
+    const customerDisplay = j.customer === 'Other' && j.customerOther ? j.customerOther : j.customer;
+    html += `<tr><td>${escapeHtml(j.jobRef)} ${j.nickname ? '<br><small>' + escapeHtml(j.nickname) + '</small>' : ''}</td><td>${escapeHtml(customerDisplay)}</td><td>${escapeHtml(j.insuredName || '—')}</td><td class="right">${j.jobValue ? fmtCurrencyFull(j.jobValue) : '—'}</td><td>${getJobStatus(j).label}</td><td class="right">${calcProgress(j)}%</td></tr>`;
+  });
+  html += `</table><div class="print-footer">Generated ${new Date().toLocaleString('en-AU')} · RestoreJobView</div></div>`;
+  document.getElementById('print-area').innerHTML = html;
+  window.print();
+}
+
+// Backup (full JSON snapshot — includes ALL fields including jobValue and invoicedValue)
+function exportAll() {
+  if (jobs.length === 0) { alert('No jobs to export.'); return; }
+  const data = JSON.stringify(jobs, null, 2);
+  const stamp = new Date().toISOString().slice(0, 10);
+  download('restorejobview_backup_' + stamp + '.json', data, 'application/json');
+}
+
+// CSV import template — includes ALL fields including financial columns
+function downloadTemplate() {
+  const headers = ['jobRef','nickname','customer','insuredName','claimNumber','dateLogged','collectionStatus','infoOutstanding','quoteAccepted','nonRestoreReport','deliveryArranged','globalNotes','insuredPhone','insuredEmail','builderRepName','builderRepPhone','builderRepEmail','itemCount','jobValue','invoicedValue'];
+  const ex1 = ['MDC-1001','Smith fire claim','Steamatic Melbourne','John Smith','CL-447821','2026-04-28','collected','Awaiting itemised list','pending','not_required','no','House fire — soft furnishings','0412 345 678','john@example.com','Sarah Lee','03 9000 0000','sarah@steamatic.com.au','47','4500.00',''];
+  const ex2 = ['MDC-1002','Brunswick burst pipe','Coathanger Services','Mary Jones','CHS-9921','2026-04-29','pending','','pending','not_required','no','','','','Tom Brown','','','','','',''];
+  const ex3 = ['MDC-0998','Glen Iris flood','Linx Restorations','Peter Chen','LX-3344','2026-03-15','collected','','yes','yes','yes','Completed and delivered','03 9876 5432','peter@example.com','Karen White','03 9111 2222','karen@linx.com.au','82','7250.00','7480.00'];
+  const guide = [
+    '# Allowed values:',
+    '# customer: ' + CUSTOMERS.join(' | '),
+    '# collectionStatus: pending | collected | dropped_off',
+    '# quoteAccepted: pending | yes | no',
+    '# nonRestoreReport: not_required | yes | no',
+    '# deliveryArranged: no | yes',
+    '# dateLogged format: YYYY-MM-DD',
+    '# itemCount: whole number (no decimals)',
+    '# jobValue: quoted value ex GST, dollars and cents (e.g. 4500.00) — no $ sign or commas',
+    '# invoicedValue: final invoiced value ex GST — leave blank until job complete',
+    '# Delete the example rows and these comment lines before importing.',
+    '# Only jobRef is required. All other fields can be blank.'
+  ];
+  const lines = [headers.join(','), toCsvRow(ex1), toCsvRow(ex2), toCsvRow(ex3), ''];
+  guide.forEach(g => lines.push(g));
+  download('RestoreJobView_import_template.csv', lines.join('\n'), 'text/csv');
+}
+
+function toCsvRow(arr) {
+  return arr.map(v => {
+    const s = String(v == null ? '' : v);
+    if (s.includes(',') || s.includes('"') || s.includes('\n')) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }).join(',');
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let cur = [], field = '', inQuotes = false, i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        inQuotes = false; i++; continue;
+      }
+      field += c; i++; continue;
+    } else {
+      if (c === '"') { inQuotes = true; i++; continue; }
+      if (c === ',') { cur.push(field); field = ''; i++; continue; }
+      if (c === '\r') { i++; continue; }
+      if (c === '\n') { cur.push(field); rows.push(cur); cur = []; field = ''; i++; continue; }
+      field += c; i++; continue;
+    }
+  }
+  if (field.length > 0 || cur.length > 0) { cur.push(field); rows.push(cur); }
+  return rows.filter(r => r.length > 0 && !(r.length === 1 && r[0] === ''));
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const text = e.target.result;
+      const isJson = file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('[') || text.trim().startsWith('{');
+      let imported;
+      if (isJson) {
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error('JSON must be an array');
+        imported = data;
+      } else {
+        imported = csvToJobs(text);
+      }
+      if (imported.length === 0) { alert('No valid jobs found.'); return; }
+      const merge = confirm(imported.length + ' job(s) found.\n\nOK = Merge with existing\nCancel = Replace ALL existing');
+      if (merge) {
+        const existingRefs = new Set(jobs.map(j => j.jobRef));
+        const existingIds = new Set(jobs.map(j => j.id));
+        let added = 0;
+        imported.forEach(j => {
+          if (j.id && existingIds.has(j.id)) return;
+          if (j.jobRef && existingRefs.has(j.jobRef)) return;
+          jobs.push(j);
+          added++;
+        });
+        alert(added + ' new job(s) added. ' + (imported.length - added) + ' skipped (duplicates).');
+      } else {
+        jobs = imported;
+        alert(imported.length + ' job(s) imported (replaced all).');
+      }
+      persist();
+      render();
+    } catch (err) {
+      alert('Import failed: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function csvToJobs(text) {
+  const filtered = text.split(/\r?\n/).filter(line => !line.trim().startsWith('#')).join('\n');
+  const rows = parseCsv(filtered);
+  if (rows.length < 2) return [];
+  const header = rows[0].map(h => h.trim());
+  const out = [];
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    if (row.every(c => !c || !c.trim())) continue;
+    const obj = {};
+    header.forEach((h, idx) => obj[h] = (row[idx] || '').trim());
+    if (!obj.jobRef) continue;
+    const j = blankJob();
+    j.id = 'job_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '_' + r;
+    j.jobRef = obj.jobRef;
+    j.nickname = obj.nickname || '';
+    if (obj.customer && CUSTOMERS.includes(obj.customer)) j.customer = obj.customer;
+    else if (obj.customer) { j.customer = 'Other'; j.customerOther = obj.customer; }
+    j.insuredName = obj.insuredName || '';
+    j.claimNumber = obj.claimNumber || '';
+    j.dateLogged = obj.dateLogged || new Date().toISOString().slice(0, 10);
+    j.collectionStatus = ['pending','collected','dropped_off'].includes(obj.collectionStatus) ? obj.collectionStatus : 'pending';
+    j.infoOutstanding = obj.infoOutstanding || '';
+    j.quoteAccepted = ['pending','yes','no'].includes(obj.quoteAccepted) ? obj.quoteAccepted : 'pending';
+    j.nonRestoreReport = ['not_required','yes','no'].includes(obj.nonRestoreReport) ? obj.nonRestoreReport : 'not_required';
+    j.deliveryArranged = ['no','yes'].includes(obj.deliveryArranged) ? obj.deliveryArranged : 'no';
+    j.globalNotes = obj.globalNotes || '';
+    j.insuredPhone = obj.insuredPhone || '';
+    j.insuredEmail = obj.insuredEmail || '';
+    j.builderRepName = obj.builderRepName || '';
+    j.builderRepPhone = obj.builderRepPhone || '';
+    j.builderRepEmail = obj.builderRepEmail || '';
+    j.itemCount = obj.itemCount || '';
+    // Strip $ and commas if user includes them
+    j.jobValue = (obj.jobValue || '').replace(/[$,]/g, '');
+    j.invoicedValue = (obj.invoicedValue || '').replace(/[$,]/g, '');
+    logActivity(j, 'Imported from CSV');
+    out.push(j);
+  }
+  return out;
+}
+
+function download(filename, content, type) {
+  const blob = new Blob([content], { type: type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+loadSettings();
+populateCustomerSelects();
+render();
+</script>
+</body>
+</html>
